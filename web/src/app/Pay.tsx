@@ -6,7 +6,7 @@ import { useConnection } from "wagmi";
 import { collectiveAbi, erc20Abi, memoAbi } from "../lib/abi";
 import { explorerTx, publicClient } from "../lib/arc";
 import { MEMO, USDC, versionOf } from "../lib/contracts";
-import { pct, short, usdc } from "../lib/format";
+import { invoiceRef, pct, short, usdc } from "../lib/format";
 import { useLang } from "../lib/i18n";
 import { collectiveLogs } from "../lib/logs";
 import { useNames } from "../lib/team";
@@ -200,7 +200,7 @@ export default function Pay() {
                     {paidDate && <tr><th>{t("pay.r.when")}</th><td>{paidDate}</td></tr>}
                     {(s?.toReserve ?? 0n) > 0n && <tr><th>{t("pay.r.reserve")}</th><td>{usdc(s!.toReserve!)} USDC</td></tr>}
                     {s?.payouts.map((p) => <tr key={p.member}><th>{label(p.member)}</th><td>{usdc(p.amount)} USDC</td></tr>)}
-                    <tr><th>{t("pay.r.ref")}</th><td className="mono">{id}</td></tr>
+                    <tr><th>{t("pay.r.ref")}</th><td className="mono"><b>{invoiceRef(id)}</b><div className="hint" style={{ wordBreak: "break-all" }}>{id}</div></td></tr>
                     {(paidTx ?? s?.paidTx) && <tr><th>{t("pay.r.tx")}</th><td><a className="mono" href={explorerTx((paidTx ?? s!.paidTx)!)} target="_blank" rel="noreferrer">{short(paidTx ?? s!.paidTx!)} ↗</a></td></tr>}
                   </tbody>
                 </table>

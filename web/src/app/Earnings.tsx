@@ -6,7 +6,7 @@ import { useConnection } from "wagmi";
 import { collectiveAbi, erc20Abi } from "../lib/abi";
 import { explorerTx, publicClient } from "../lib/arc";
 import { USDC } from "../lib/contracts";
-import { short, toUsdc, usdc } from "../lib/format";
+import { invoiceRef, short, toUsdc, usdc } from "../lib/format";
 import { EURC, POOL_FEE, quoteEurc, routerAbi, SWAP_ROUTER } from "../lib/fx";
 import { useLang } from "../lib/i18n";
 import { collectiveLogs } from "../lib/logs";
@@ -17,7 +17,7 @@ import { Brand, OnArc, Wallet } from "./Wallet";
 
 const ZERO = "0x0000000000000000000000000000000000000000" as Address;
 
-type Row = { at: number; team: string; chest: Address; kind: "paid" | "deferred" | "claimed"; amount: bigint; tx: Hex; job: string };
+type Row = { at: number; team: string; chest: Address; kind: "paid" | "deferred" | "claimed"; amount: bigint; tx: Hex; job: string; invoice: string };
 type TeamState = { chest: MyChest; payoutTo: Address; owed: bigint; pending: bigint };
 
 /** Everything the connected member earned, from each chest's own events, with the job each payment was for. */
@@ -52,7 +52,8 @@ function useEarnings(me: Address | undefined, chests: MyChest[] | undefined) {
           if (!a.member || a.member.toLowerCase() !== lower || a.amount === undefined) continue;
           const kind = e.eventName === "Paid" ? "paid" : e.eventName === "PayoutDeferred" ? "deferred" : e.eventName === "Claimed" ? "claimed" : null;
           if (!kind) continue;
-          rows.push({ at: Number(e.blockNumber), team: c.name, chest: c.address, kind, amount: a.amount, tx: e.transactionHash, job: (a.source && jobOf.get(a.source.toLowerCase())) || "" });
+          const invoice = a.source && jobOf.has(a.source.toLowerCase()) ? a.source : "";
+          rows.push({ at: Number(e.blockNumber), team: c.name, chest: c.address, kind, amount: a.amount, tx: e.transactionHash, job: (invoice && jobOf.get(invoice.toLowerCase())) || "", invoice });
         }
       }
       // block number → time, one lookup per distinct block
@@ -68,8 +69,8 @@ function useEarnings(me: Address | undefined, chests: MyChest[] | undefined) {
 
 function csv(rows: Row[], t: (k: string) => string) {
   const q = (s: string) => `"${s.replaceAll('"', '""')}"`;
-  const head = ["date", "team", "for", "type", "amount_usdc", "tx"].join(",");
-  const lines = rows.map((r) => [new Date(r.at * 1000).toISOString(), q(r.team), q(r.job), t(`e.${r.kind}`), formatUnits(r.amount, 6), r.tx].join(","));
+  const head = ["date", "team", "invoice", "for", "type", "amount_usdc", "tx", "invoice_id"].join(",");
+  const lines = rows.map((r) => [new Date(r.at * 1000).toISOString(), q(r.team), r.invoice && invoiceRef(r.invoice), q(r.job), t(`e.${r.kind}`), formatUnits(r.amount, 6), r.tx, r.invoice].join(","));
   const blob = new Blob([[head, ...lines].join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -138,7 +139,7 @@ export default function Earnings() {
                       <tr key={`${r.tx}-${r.kind}`}>
                         <td>{when(r.at)}</td>
                         <td>{r.team}</td>
-                        <td>{r.job}</td>
+                        <td>{r.job}{r.invoice && <div className="hint mono" title={r.invoice}>{invoiceRef(r.invoice)}</div>}</td>
                         <td><span className={`chip ${r.kind === "paid" ? "paid" : r.kind === "deferred" ? "open" : ""}`}>{t(`e.${r.kind}`)}</span></td>
                         <td>{usdc(r.amount)} USDC</td>
                         <td><a href={explorerTx(r.tx)} target="_blank" rel="noreferrer">{short(r.tx)} ↗</a></td>

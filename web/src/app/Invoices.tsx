@@ -4,7 +4,7 @@ import type { Hex } from "viem";
 import { useConnection, useSignMessage } from "wagmi";
 import { agentMock, modelLabel, requestReminder, type ReminderDraft } from "../lib/agent";
 import { explorerTx } from "../lib/arc";
-import { pct, usdc } from "../lib/format";
+import { invoiceRef, pct, usdc } from "../lib/format";
 import { useLang } from "../lib/i18n";
 import { useNames } from "../lib/team";
 import { AgreeButton } from "./Agree";
@@ -59,6 +59,7 @@ export function Invoices({ chest, invoices, loading, isMember, onChange }: { che
                     <td>
                       <b>{usdc(inv.amount)} USDC</b>
                       {inv.note && <div className="hint">{inv.note}</div>}
+                      <div className="hint mono" title={inv.id}>{invoiceRef(inv.id)}</div>
                     </td>
                     <td>
                       {inv.contributors.map((m, i) => (
