@@ -9,7 +9,7 @@
 Clients pay one link. Everyone on the invoice agrees to their share first,<br/>
 and when the money lands each share goes straight to its owner's wallet, in the same transaction.
 
-[**Live app**](https://keyarc.app) · [Demo team](https://keyarc.app/c/0xd5e487c52C504903cf89121f2BBC01D938a3c4B4) · [Contracts](contracts/src) · [Agent](agent/src) · [Mainnet addresses](deployments/arc-mainnet.json)
+[**Live app**](https://keyarc.app) · [**Demo video**](https://youtu.be/2N8GJWvMuEE) · [Demo team](https://keyarc.app/c/0xd5e487c52C504903cf89121f2BBC01D938a3c4B4) · [Contracts](contracts/src) · [Agent](agent/src) · [Mainnet addresses](deployments/arc-mainnet.json)
 
 ![Arc mainnet](https://img.shields.io/badge/Arc-mainnet%20·%20chain%205042-1d1a16)
 ![Contract tests](https://img.shields.io/badge/contract%20tests-93%20passing-1f6d3a)
